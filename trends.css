@@ -1,0 +1,52 @@
+#nutri{scroll-margin-top:76px}
+#charts small{display:block;color:var(--muted);font-size:14px;line-height:1.45}
+#charts p{margin:8px 0 14px;color:var(--muted)}
+.tHead,.tNav,.tPick{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#nutri .tHead .switches,#nutri .tHead h2{margin:0}
+.tNav{margin:22px 0 10px;text-align:center}
+#nutri .tNav h3{margin:0;font-size:21px}
+#nutri .tNav button,#nutri .tPick button{background:#edf5f2;color:#125e52;padding:10px 14px;font-weight:650;font-size:14px}
+#nutri button:disabled{opacity:.5;cursor:default}
+.tPick{justify-content:center;margin:10px 0 18px}
+.tPick input{width:auto;font-size:14px;padding:7px}
+.tHero{display:grid;grid-template-columns:1.6fr 1fr 1fr;align-items:center;background:var(--deep);color:white;border-radius:16px;padding:20px;gap:16px;margin-bottom:22px}
+.tHero strong{display:block;font-size:21px;margin:3px 0}
+.tHero>div:first-child strong{font-size:clamp(22px,3vw,28px);color:var(--mint);line-height:1.25}
+#nutri .tHero small{color:#d0e7e2}
+.tMetric{display:grid;align-items:center;grid-template-columns:1fr 1fr 2fr 1fr;text-align:right;gap:18px;border-top:1px solid var(--line);padding:13px 0}
+.tMetric>div:first-child{text-align:left}
+.tBar{height:10px;border-radius:6px;position:relative;background:#e4eeeb}
+.tBar:after{content:'';position:absolute;left:80%;background:#143e40;top:-5px;height:20px;width:2px}
+.tBar i{display:block;background:#149383;height:100%;border-radius:6px}
+#charts summary{cursor:pointer;font-weight:650;color:var(--deep);padding:15px 0}
+#charts details{border-top:1px solid var(--line);margin:18px 0 8px}
+#nutri .tComp{border-bottom:1px solid var(--line);margin-bottom:24px;padding-bottom:4px}
+#nutri .tComp table{white-space:normal;table-layout:fixed}
+#nutri th:first-child{text-align:left}
+#nutri .tDiff{font-weight:bold;color:#086659}
+#analytics .reportSplit{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#analytics .reportSplit>div{padding:16px}
+#analytics .weekend{width:100%;text-align:right;font-size:14px;border-collapse:collapse}
+.weekend th:first-child{text-align:left}
+.weekend :is(td,th){padding:9px 3px;border-bottom:1px solid var(--line)}
+#analytics .trend{margin:15px 0 15px 48px;background:white}
+#analytics .trend small{position:absolute;right:102%;top:0}
+#analytics .trend small:last-child{top:auto;bottom:0}
+.trend i{transform:translate(-50%,-50%);background:var(--accent);width:5px;height:5px;border-radius:50%}
+.trend .chosen{background:#ad5806;width:11px;height:11px}
+@media(max-width:720px){
+#nutri,#analytics{padding:14px}
+.tHero{grid-template-columns:1fr 1fr;padding:16px;gap:12px}
+.tHero>div:first-child{grid-column:1/-1;border-bottom:1px solid #ffffff44;padding-bottom:12px}
+.tHero strong{font-size:18px}
+.tMetric{grid-template-columns:1fr 1fr 1fr;gap:10px 3px;font-size:14px}
+.tBar{grid-column:1/-1;grid-row:2;height:7px;margin:4px 0}
+.tBar:after{height:16px}
+#nutri .tNav div{order:-1;width:100%}
+#nutri .tNav button{flex:1}
+#nutri .switches button{padding:8px 10px;font-size:14px}
+#nutri .tComp :is(th,td){padding:8px 2px;font-size:14px;overflow-wrap:anywhere}
+#analytics .reportSplit{grid-template-columns:1fr}
+#analytics .reportSplit>div{padding:10px}
+#nutri .tHead h2{font-size:21px}
+}

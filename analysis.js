@@ -50,39 +50,7 @@ function advanced(days,today,focus){
   })
 
   const shortDate=d=>new Date(d+'T12:00').toLocaleDateString('hu-HU',{month:'short',day:'numeric'})
-  const range=({range:[first,,,,,,last]})=>shortDate(first)+'–'+(first.slice(0,7)===last.slice(0,7)?Number(last.slice(-2))+'.':shortDate(last))
-  const counts=weeks.map(w=>w.fields.map(f=>f.n))
-  const uniform=counts.every(ns=>ns.every(n=>n===ns[0]))
-  const partial=counts.some(ns=>ns.some(n=>n<7))
-  const headings=['Előző hét',weeks[1].range.includes(today)?'Ez a hét':'Kiválasztott hét']
-  const rows=['Kalória','Fehérje','Szénhidrát','Zsír'].map((name,i)=>{
-    const [a,b]=weeks.map(w=>w.fields[i])
-    const unit=i?'g':'kcal',precision=i?1:0
-    const change=a.n===7&&b.n===7?'<small>Eltérés: '+diff(b.mean,a.mean,precision)+' '+unit+'</small>':''
-    const values=[a,b].map((t,k)=>'<td>'+(t.n?fmt(t.mean,precision)+' '+unit:'—')+
-      (uniform?'':'<small>'+t.n+'/7 nap</small>')+(k?change:'')+'</td>')
-    return '<tr><th scope="row">'+name+'</th>'+values.join('')+'</tr>'
-  })
-  const comparison='<div class="compare"><h3 id="weekTitle">Heti összehasonlítás</h3>'+
-    '<table aria-labelledby="weekTitle"><thead><tr><th scope="col">Napi átlag</th>'+
-    weeks.map((w,k)=>'<th scope="col">'+headings[k]+'<small>'+range(w)+'</small></th>').join('')+
-    '</tr></thead><tbody>'+(uniform?'<tr class="coverage"><th scope="row">Rögzített napok</th>'+
-    counts.map(ns=>'<td>'+ns[0]+' / 7</td>').join('')+'</tr>':'')+rows[0]+
-    '</tbody><tbody><tr><th colspan="3" scope="rowgroup">Makrotápanyagok</th></tr>'+rows.slice(1).join('')+
-    '</tbody></table><p>'+(uniform?'Az átlagba csak a rögzített napok számítanak bele.':'Az értékek alatt láthatod, hány nap adataiból készült az adott átlag. A gondolatjel hiányzó adatot jelöl.')+
-    (partial?' Az eltérés csak akkor látszik, ha az adott sorban mindkét hétre megvan mind a 7 nap.':' Az eltérés az előző hét napi átlagához képest értendő.')+'</p></div>'
-  panel.innerHTML=`<details id="moreStats" ${panel.querySelector('#moreStats')?.open?'open':''}><summary>Havi statisztikák és heti összehasonlítás</summary>
-
-    <div class="compare monthly">
-    <h3 id="monthTitle">Havi áttekintés – ${title(month)}</h3>
-    <table aria-labelledby="monthTitle"><thead><tr><th scope="col">Bevitel</th><th scope="col">Rögzített napok</th><th scope="col">Napi átlag</th></tr></thead>
-    <tbody>${monthly.map(({n,mean},i)=>(i===1?'</tbody><tbody><tr><th colspan="3" scope="rowgroup">Makrotápanyagok</th></tr>':'')+
-      '<tr><th scope="row">'+['Kalória','Fehérje','Szénhidrát','Zsír'][i]+'</th><td>'+n+' / '+points.filter(p=>p.d<=today).length+'</td><td>'+(n?fmt(mean,i?1:0)+(i?' g':' kcal'):'—')+'</td></tr>').join('')}</tbody></table>
-    <p>${shortDate(points[0].d)} – ${shortDate(points.filter(p=>p.d<=today).at(-1)?.d||points.at(-1).d)} között csak a kitöltött napokból számolunk átlagot. A beírt nulla is számít.</p>
-    <details class="extra" ${panel.querySelector(".extra")?.open?"open":""}><summary>Kalóriabevitel ingadozása és fehérjearány</summary>
-    <p><b>${all.sd==null?'Legalább két nap adata szükséges.':'A napi bevitel szórása '+fmt(all.sd)+' kcal.'}</b> Minél kisebb a szórás, annál egyenletesebb a napi beviteled.</p>
-    <p>${count?'1000 kcal-ra átlagosan <b>'+fmt(ratio,1)+' g fehérje</b> jutott. '+count+' olyan napot vettünk figyelembe, amikor a bevitel pozitív volt, és a fehérjét is megadtad.':'A fehérjearányhoz ugyanazon a napon kell megadnod a fehérjét és a nullánál nagyobb kalóriabevitelt.'}</p></details></div>
-    <div class="reportSplit"><div><h3>Hétköznap és hétvége</h3>
+  panel.innerHTML=`<h2>Havi részletek · ${title(month)}</h2><div class="reportSplit"><div><h3>Hétköznap és hétvége</h3>
     <table class="weekend"><thead><tr><th>Időszak</th><th>Rögzített napok</th><th>Napi átlag</th></tr></thead><tbody>
     ${[work,rest].map((s,i)=>'<tr><th scope="row">'+(i?'Hétvége':'Hétköznap')+'</th><td>'+s.n+'</td><td>'+(s.n?fmt(s.mean)+' kcal':'—')+'</td></tr>').join('')}</tbody></table>
     <p>${work.n&&rest.n?(Math.round(rest.mean-work.mean)===0?'A két napi átlag kerekítve azonos.':'Hétvégén naponta átlagosan <b>'+fmt(Math.abs(rest.mean-work.mean))+' kcal-val '+(rest.mean>work.mean?'többet':'kevesebbet')+'</b> ettél, mint hétköznap.'):'Az összehasonlításhoz hétköznapi és hétvégi kalóriaadat is kell.'}</p></div>
@@ -92,9 +60,11 @@ function advanced(days,today,focus){
     <small>A 7 napból ${selected.n} napon rögzítettél kalóriát.</small>
     ${vals.length?`<div class="trend"><small>${fmt(hi)}</small><svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Mozgóátlag a hónap napjain, kcal"><path d="${path}" fill="none" stroke="#08736b" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>${points.map((p,i)=>p.d<=today&&p.n?`<i class="${p.d===focus?'chosen':''}" style="left:${x(i)}%;top:${y(p.mean)}%" title="${p.d} · ${fmt(p.mean)} kcal"></i>`:'').join('')}<small>${fmt(lo)}</small></div>`:'<p>Nincs adat a grafikonhoz.</p>'}
 
-    <small>Minden pont az adott nap és az előző 6 nap átlagát mutatja. A Naplóban másik napot is választhatsz.</small></div></div>
-    ${comparison}</details>`
-  if(month>current)panel.querySelector('#moreStats').remove()
+    <small>Minden pont az adott nap és az előző 6 nap átlagát mutatja. A fenti dátumválasztóval másik zárónapot is kijelölhetsz.</small></div></div>
+    <details class="extra" ${panel.querySelector(".extra")?.open?"open":""}><summary>Kalóriabevitel ingadozása és fehérjearány</summary>
+    <p><b>${all.sd==null?'Legalább két nap adata szükséges.':'A napi bevitel szórása '+fmt(all.sd)+' kcal.'}</b> Minél kisebb a szórás, annál egyenletesebb a napi beviteled.</p>
+    <p>${count?'1000 kcal-ra átlagosan <b>'+fmt(ratio,1)+' g fehérje</b> jutott. '+count+' olyan napot vettünk figyelembe, amikor a bevitel pozitív volt, és a fehérjét is megadtad.':'A fehérjearányhoz ugyanazon a napon kell megadnod a fehérjét és a nullánál nagyobb kalóriabevitelt.'}</p></details>`
+  if(month>current)panel.hidden=true
 }
 const moveDate=(d,n)=>new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10)
 const budapest=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Budapest'})
@@ -187,5 +157,5 @@ function renderAnalysis(days,today){
  find('#prev').onclick=()=>change(-1)
  find('#next').onclick=()=>change(1)
  Goals.editor(m,today)
- advanced(days,today,d)
+
 }
