@@ -57,13 +57,15 @@ ul{list-style:none;padding:0;margin:.65rem 0 0}li{border-top:1px solid var(--lin
 #nutri .facts small{display:block;margin-top:3px}
 #nutri .goalKey{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 #nutri .goalKey::before{content:"";width:28px;border-top:2px dashed currentColor}
+#profile .retro{display:flex;align-items:center;gap:10px;grid-column:1/-1}
+#profile .retro input{width:20px;height:20px;flex:none;accent-color:var(--accent)}
 </style>
 <div id="feedback" role="status" hidden></div><main>
 <header><h1><svg viewBox="0 0 42 42" width="36" height="36" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#143e40"/><path d="M7 25h7l5-13 5 19 4-11h7" fill="none" stroke="#bcf58f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>Futás és étkezésnapló</h1><a href="#profile" class="settings"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Célok</a><p hidden></p></header>
 <link rel="stylesheet" href="diary.css?v=155">
-<script src="analysis.js?v=155"></script><script src="goals.js?v=155"></script>
+<script src="analysis.js?v=155"></script><script src="goals.js?v=157"></script>
 <link rel="stylesheet" href="trends.css?v=155"><script src="trends.js?v=155"></script>
-<nav aria-label="Napló részei"><a href="#reports">Napló</a><a href="#editor">Bejegyzés</a><a href="#nutri">Trendek</a><a href="#weekly">Hetek</a></nav>
+<nav aria-label="Napló részei"><a href="#reports">Napló</a><a href="#nutri">Trendek</a><a href="#weekly">Hetek</a><a href="#editor">Bejegyzés</a></nav>
 <section id="profile"><h2>Célok beállítása</h2><form></form></section>
 <section id="reports"><div id="analysis"></div></section>
 <div id="charts"><section id="nutri"></section><section id="analytics"></section></div>

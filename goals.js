@@ -90,17 +90,20 @@ const Goals=(()=>{
    if(dirty)return
    const g=m.profile(d),a=m.weights.filter(x=>x.d<=d)
    const input=(key,title,step=.1)=>'<label>'+title+'<input type="number" name="'+key+'" min="'+step+'" step="'+step+'"></label>'
+   const firstDay=[d,state.initialPlan?.since,...Object.keys(state.days),...m.versions].filter(valid).sort()[0]
    form.innerHTML=input('start','Kezdősúly (kg)')+'<label>Aktuális testsúly (kg)<input readonly value="'+fmt(a.at(-1)?.w)+'"></label>'+input('target','Célsúly (kg)')+
      keys.map((k,i)=>input(k,['Napi beviteli cél (kcal)','Napi fehérjecél (g)','Napi szénhidrátkeret (g)','Napi zsírkeret (g)'][i],i?.1:1)).join('')+
+     (firstDay<d?'<label class="retro"><input type="checkbox" id="retroGoals">A megadott kalória- és makrócélok alkalmazása a korábbi napokra is</label>':'')+
      '<button>Célok mentése</button><small id="goalStatus" role="status"></small><button type="reset" class="secondary" hidden>Elvetés</button>'
    const f=form.elements,msg=form.querySelector('#goalStatus'),reset=form.querySelector('[type=reset]')
+   const retro=form.querySelector('#retroGoals')
    const t=m.row(d).t
    keys.forEach((k,i)=>f[k].value=t[i]??'')
    f.start.value=g.start||a[0]?.w||''
    f.target.value=g.target||''
    function preview(){
      const values=keys.map(k=>num(f[k].value))
-     msg.innerHTML=(dirty?'Nincs mentve · ':'')+'Módosítások a mentés napjától · '+d+warning(values)
+     msg.innerHTML=(dirty?'Nincs mentve · ':'')+(retro?.checked?'Kalória- és makrócélok visszamenőleg · '+firstDay:'Módosítások a mentés napjától · '+d)+warning(values)
      reset.hidden=!dirty
    }
    preview()
@@ -111,6 +114,12 @@ const Goals=(()=>{
      const values={...g,...Object.fromEntries(new FormData(form)),auto:'',proteinPct:'',carbsPct:'',fatPct:''}
      const effective=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Budapest'})
      const goalHistory={...state.goalHistory,[effective]:values}
+     if(retro?.checked){
+       const targets=Object.fromEntries(keys.filter(k=>values[k]!=='').map(k=>[k,values[k]]))
+       for(const date of new Set([firstDay,...m.versions])){
+         if(date<effective)goalHistory[date]={...m.profile(date),...targets}
+       }
+     }
      if(save({...state,goalHistory},'Célok elmentve.',msg)){
        dirty=false;renderHistory();renderWeek(false);go("reports")
      }
