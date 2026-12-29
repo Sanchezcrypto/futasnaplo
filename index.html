@@ -45,75 +45,94 @@ ul{list-style:none;padding:0;margin:.65rem 0 0}li{border-top:1px solid var(--lin
 #nutri .plot{position:relative;height:188px}
 #nutri .plot button{position:absolute;top:0;height:100%;display:flex;align-items:end;justify-content:center;font-size:13px}
 #nutri .plot button:hover,#nutri .plot .chosen{background:#10604e12;box-shadow:inset 0 -3px #126454}
+
+#nutri .switches,#nutri .lines{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:15px 0 8px}
+#nutri .switches{background:#edf4f1;padding:4px;border-radius:12px;width:fit-content}
+#nutri .switches button{padding:8px 14px;border-radius:9px;font-weight:650}
+#nutri .switches [aria-pressed=true]{background:#08736b;color:white}
+#nutri .lines button{border:1px solid currentColor;border-radius:20px;padding:6px 10px;font-size:.9rem;font-weight:600}
+#nutri .lines [aria-pressed=false]{color:#62716e!important;border-color:#ccd6d2;text-decoration:line-through}
+#nutri .lines [aria-pressed=true]{background:var(--tint)}
+#nutri .lines{margin:8px 0 12px}
+#nutri .facts small{display:block;margin-top:3px}
+#nutri .goalKey{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+#nutri .goalKey::before{content:"";width:28px;border-top:2px dashed currentColor}
 </style>
-<main>
-<header><h1>Futás és étkezésnapló</h1><p class="muted">Súly, étkezés és mozgás egy helyen. A napló ebben a böngészőben ment.</p></header>
-<section id="nutri"></section><div class="layout">
-<section>
+<div id="feedback" role="status" hidden></div><main>
+<header><h1><svg viewBox="0 0 42 42" width="36" height="36" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#143e40"/><path d="M7 25h7l5-13 5 19 4-11h7" fill="none" stroke="#bcf58f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>Futás és étkezésnapló</h1><a href="#profile" class="settings"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Célok</a><p hidden></p></header>
+<link rel="stylesheet" href="diary.css?v=153">
+<script src="analysis.js?v=153"></script><script src="goals.js?v=153"></script>
+<nav aria-label="Napló részei"><a href="#reports">Napló</a><a href="#editor">Bejegyzés</a><a href="#nutri">Trendek</a><a href="#weekly">Hetek</a></nav>
+<section id="profile"><h2>Célok beállítása</h2><form></form></section>
+<section id="reports"><div id="analysis"></div></section>
+<div id="charts"><section id="nutri"></section><section id="analytics"></section></div>
+<div class="layout">
+<section id="editor">
 <h2>Napi bejegyzés</h2>
 <form id="dayForm">
 <div class="pair">
 <label>Dátum<input name="date" type="date" required></label>
 <label>Reggeli súly (kg)<input name="weight" type="number" min="0" step="0.1" inputmode="decimal"></label>
 </div>
-<label>Mit ettél és ittál?<textarea name="food" placeholder="Ételek és italok"></textarea></label>
-<label>Bevitel (kcal)<input name="intake" type="number" min="0" inputmode="numeric"></label>
+<h3>Étkezés</h3><label>Ételek és italok<textarea name="food" rows="4"></textarea></label>
+<small>A nap teljes mennyiségeit írd be. A szövegből nem számolunk automatikusan.</small><label>Napi bevitel (kcal)<input name="intake" type="number" min="0" inputmode="numeric"></label>
 <div class="pair">
 <label>Fehérje (g)<input name="protein" type="number" step="0.1" min="0"></label>
 <label>Szénhidrát (g)<input name="carbs" type="number" step="0.1" min="0"></label>
 <label>Zsír (g)<input name="fat" type="number" step="0.1" min="0"></label>
 </div>
-<fieldset class="fields">
-<legend>Futás és mozgás</legend>
+<h3>Aktivitás</h3><label>Teljes napi égetés edzéssel együtt (kcal)<input name="burn" type="number" min="0" inputmode="numeric"></label>
+<details id="movement"><summary>Futás és mozgás</summary><fieldset class="fields">
 <small>Egy köridőt írj soronként, például 32:15.</small>
 <label style="display:flex;align-items:center;gap:.6rem"><input type="checkbox" name="elsewhere" style="width:1.2rem">Más útvonalon futottam</label>
-<label>Köridők (perc:másodperc)<textarea name="laps" rows="2" placeholder="pp:mm"></textarea></label>
-<small>Alapértelmezés szerint minden futás egy kör. Több körnél minden megadott idő külön körnek számít.</small>
+<label>Köridők (perc:másodperc)<textarea name="laps" rows="2" placeholder="32:15"></textarea></label>
+<small>Alapértelmezés szerint minden futás egy Margit-sziget-kör. Több körnél minden megadott idő külön körnek számít.</small>
 <div class="pair">
 <label>Futás (kcal)<input name="run" type="number" min="0" inputmode="numeric"></label>
 <label>Összes edzés (kcal)<input name="exercise" type="number" min="0" inputmode="numeric"></label>
 </div>
-<label>Teljes napi égetés (kcal)<input name="burn" type="number" min="0" inputmode="numeric"></label>
+
 <label>Aktivitás, megjegyzések<textarea name="activity" rows="2"></textarea></label>
 <label>Futás képernyőképe<input name="photo" type="file" accept="image/*"></label>
 <img id="photoPreview" alt="Mentett futásképernyőkép" hidden>
 <button type="button" class="secondary" id="removePhoto" hidden>Kép eltávolítása</button>
-</fieldset>
-<button id="saveDay">Nap mentése</button>
+</fieldset></details>
+<button id="saveDay">Bejegyzés mentése</button>
 </form>
 <p id="status" role="status"></p>
 </section>
 <div class="stack">
-<section>
-<h2>Heti összesítő</h2>
-<p class="muted" id="weekRange"></p>
+<section id="weekly">
+<h2>Heti összesítő</h2><div class="row"><button id="prevWeek" class="soft" aria-label="Előző hét">‹</button><span id="weekRange"></span><button id="nextWeek" class="soft" aria-label="Következő hét">›</button></div>
+
 <div class="stats">
 <div><small>Futónap</small><strong id="runs">0</strong></div>
-<div><small>Körök</small><strong id="laps">0</strong></div>
+<div><small>Szigetkör</small><strong id="laps">0</strong></div>
 <div><small>Edzés-kcal</small><strong id="exercise">–</strong></div>
 </div>
-<small>Az edzés-kcal a naplózott napok összege.</small>
+<small>Az edzés már része a teljes égetésnek.</small>
 <div class="stats">
 <div><small>Bevitel</small><strong id="inTotal"></strong></div>
 <div><small>Égetés</small><strong id="outTotal"></strong></div>
-<div><small>Egyenleg</small><strong id="balance"></strong></div>
+<div><small id="balanceName">Egyenleg</small><strong id="balance"></strong></div>
 </div>
 <small id="coverage"></small>
 <p id="macros"></p>
-<form id="weekForm">
-<label>Heti összes kcal az appból<input name="total" type="number" min="0" inputmode="numeric"></label>
-<label>Heti terv vagy megjegyzés<textarea name="plan" rows="2" placeholder="Heti terv"></textarea></label>
+<details><summary>Heti terv és megjegyzések</summary><form id="weekForm">
+<label>Heti kcal az óráról (külön feljegyzés)<input name="total" type="number" min="0" inputmode="numeric"></label>
+<label>Heti terv vagy megjegyzés<textarea name="plan" rows="2" placeholder="Pl. szerda és péntek, vasárnap opcionális"></textarea></label>
 <button>Heti adatok mentése</button>
 </form>
-<p id="weekStatus" role="status"></p>
+<p id="weekStatus" role="status"></p></details>
 </section>
 <section>
-<h2>Hetek</h2>
+<h2>Korábbi bejegyzések</h2>
 <p class="muted" id="latest"></p>
 <table class="archive" aria-label="Heti napló"><thead><tr><th>Hét</th><th>Napok</th><th>Futások</th></tr></thead><tbody id="archive"></tbody></table>
 </section>
 </div>
 </div>
+<footer><small id="storage"></small><button class="secondary" id="backup">Biztonsági másolat letöltése</button></footer>
 </main>
 <script>
 'use strict';
@@ -133,11 +152,30 @@ const shortDate = key => dateFrom(key).toLocaleDateString('hu-HU',{month:'short'
 const number = value => new Intl.NumberFormat('hu-HU').format(value);
 let photo = '';
 let state = {days:{},weeks:{}};
-try { state = read(); } catch { status.textContent = 'A böngésző nem tudta beolvasni a naplót.'; }
+let stored;
+try {
+  stored=localStorage.getItem(key);
+  state=read();
+  if(!state.days || !state.weeks) throw Error();
+} catch(error) {
+  document.querySelector('#storage').textContent='A napló nem olvasható. Az adatok védelmében a mentés leállt.';
+  throw error;
+}
 function save(next, message, target) {
   try {
-    localStorage.setItem(key, JSON.stringify(next));
+    if(localStorage.getItem(key)!==stored){
+      target.textContent='Másik lapon változott a napló. Másold ki a módosításaidat, majd töltsd újra az oldalt.';
+      return false;
+    }
+    const encoded=JSON.stringify(next);
+    localStorage.setItem(key, encoded);
+    stored=encoded;
     state = next;
+    const toast=document.getElementById('feedback');
+    toast.textContent='✓  '+message;
+    toast.hidden=message==='A napló betöltve.';
+    clearTimeout(save.timer);
+    save.timer=setTimeout(()=>toast.hidden=true,2600);
     target.textContent = message;
     return true;
   } catch {
@@ -145,6 +183,39 @@ function save(next, message, target) {
     return false;
   }
 }
+async function startDiary(){
+  const header=document.querySelector('#storage')
+  const backupKey='before-goals'
+  if(stored){
+    try{
+      await new Promise((resolve,reject)=>{
+        const req=indexedDB.open('naplo-mentes',1)
+        req.onupgradeneeded=()=>req.result.createObjectStore('snapshots')
+        req.onerror=req.onblocked=reject
+        req.onsuccess=()=>{
+          const db=req.result,tx=db.transaction('snapshots','readwrite'),store=tx.objectStore('snapshots')
+          const read=store.get(backupKey)
+          read.onsuccess=()=>{if(read.result===undefined)store.add(stored,backupKey)}
+          tx.oncomplete=()=>{db.close();resolve()}
+          tx.onabort=reject
+        }
+      })
+    }catch{
+      header.textContent='Az automatikus másolat nem sikerült. Mentsd le a naplót a mentés gombbal.'
+      return
+    }
+  }
+}
+function selectDiaryDate(date){
+ if(date!==loadedDate){
+   if((dayDirty||weekDirty)&&!confirm('A nem mentett bejegyzés elveszik. Váltasz másik napra?'))return false
+   dateField.value=date
+   loadDay()
+ }
+ return true
+}
+
+
 function weekBounds(value=dateField.value) {
   const start = dateFrom(value);
   start.setDate(start.getDate() - (start.getDay() + 6) % 7);
@@ -160,7 +231,7 @@ function renderPhoto() {
 function hasRun(day) {
   return Number(day.run) > 0 || Boolean(day.laps?.trim());
 }
-function countLaps(day) {
+function islandLaps(day) {
   if (!hasRun(day) || day.elsewhere) return 0;
   return day.laps?.trim().split(/\s+/).length || 1;
 }
@@ -169,21 +240,23 @@ function renderWeek(loadFields) {
   document.querySelector('#weekRange').textContent = shortDate(start) + ' – ' + shortDate(end);
   const days = Object.entries(state.days).filter(([date]) => date >= start && date <= end).map(([,entry]) => entry);
   document.querySelector('#runs').textContent = days.filter(hasRun).length;
-  document.querySelector('#laps').textContent = days.reduce((sum,day) => sum + countLaps(day),0);
+  document.querySelector('#laps').textContent = days.reduce((sum,day) => sum + islandLaps(day),0);
   const known = days.filter(day => day.exercise);
   document.querySelector('#exercise').textContent = known.length ? number(known.reduce((sum,day) => sum + Number(day.exercise),0)) : '–';
-  const complete = days.filter(day => day.intake && day.burn);
+  const model=Goals.model(state,new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Budapest'}));
+  const complete=Object.keys(state.days).filter(d=>d>=start&&d<=end&&d<=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Budapest'})).map(d=>model.row(d)).filter(r=>r.actual!=null).map(r=>({...r,intake:r.v[0]}));
   const sum = (rows, field) => rows.reduce((total, day) => total + Number(day[field]), 0);
   const intake = sum(complete, 'intake');
   const burn = sum(complete, 'burn');
-  for (const [id, value] of Object.entries({inTotal: intake, outTotal: burn, balance: intake - burn})) {
+  for (const [id, value] of Object.entries({inTotal: intake, outTotal: burn, balance: Math.abs(intake - burn)})) {
     document.getElementById(id).textContent = complete.length ? number(value) : '–';
   }
-  document.querySelector('#coverage').textContent = 'Becsült kcal a bevitel és égetés alapján · ' + complete.length + ' teljes nap';
-  const recorded = days.filter(day => day.protein && day.carbs && day.fat);
+  document.querySelector('#balanceName').textContent = Goals.balanceLabel(complete.length?burn-intake:null)
+  document.querySelector('#coverage').textContent = 'Energiaegyenleg (kcal) · ' + complete.length + ' nap, ebből ' + complete.filter(r=>r.manual==null).length + ' becsült égetés';
+  const recorded = days.filter(day => ['protein','carbs','fat'].every(k=>day[k]!=null&&String(day[k]).trim()!==''));
   const average = field => number(Math.round(sum(recorded, field) / recorded.length * 10) / 10);
   document.querySelector('#macros').textContent = recorded.length
-    ? `Becsült napi átlag (${recorded.length} nap) · ${average('protein')} g fehérje, ${average('carbs')} g szénhidrát, ${average('fat')} g zsír`
+    ? `Napi makróátlag (${recorded.length} nap) · ${average('protein')} g fehérje, ${average('carbs')} g szénhidrát, ${average('fat')} g zsír`
     : '';
   if (loadFields) {
     weekForm.elements.total.value = state.weeks[start]?.total ?? '';
@@ -192,43 +265,145 @@ function renderWeek(loadFields) {
   }
 }
 let openedWeek;
-function nutrition(){
+let weekly=false, macroMode=false
+const enabled=new Set([3,4,5])
+function nutrition(selected){
 const box=document.getElementById('nutri')
 const keys=['intake','burn','protein','carbs','fat']
 const num=x=>x==null||String(x).trim()===''||!Number.isFinite(+x)?null:+x
-const dates=Object.keys(state.days).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)&&keys.some(k=>num(state.days[d][k])!=null)).sort()
-if(!dates.length){box.textContent='A diagram az első napi adat mentése után jelenik meg.';return}
-const rows=dates.map(d=>{let [a,b,p,c,f]=keys.map(k=>num(state.days[d][k]));return [a,b,a==null||b==null?null:a-b,p,c,f]})
+
+const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Budapest'})
+const iso=t=>new Date(t).toISOString().slice(0,10)
+const now=new Date(today),year=now.getUTCFullYear(),month=now.getUTCMonth()
+const cutoff=iso(Date.UTC(year,month-1,Math.min(now.getUTCDate(),new Date(Date.UTC(year,month,0)).getUTCDate())))
+const monday=d=>iso(Date.parse(d)-(new Date(d).getUTCDay()+6)%7*86400000)
+const model=Goals.model(state,today)
+const groups=new Map()
+const chartDays=new Set(Object.keys(state.days))
+// Include days with a plan even when no meal has been logged yet.
+if(!weekly){
+ for(let d=cutoff;d<=today;d=iso(Date.parse(d)+86400000)){
+   if(model.row(d).t.some(v=>v!=null))chartDays.add(d)
+ }
+ if(dateField.value&&dateField.value<=Goals.schedule.through)chartDays.add(dateField.value)
+}
+for(const d of [...chartDays].sort()){
+ if(!/^\d{4}-\d\d-\d\d$/.test(d)||(d>today&&(weekly||d!==dateField.value||d>Goals.schedule.through))||(!weekly&&d<cutoff&&d!==dateField.value))continue
+ const day=model.row(d)
+ const values=keys.map(k=>d>today?null:num(state.days[d]?.[k]))
+ const empty=values.every(v=>v==null)
+ if(empty&&(weekly||day.t.every(v=>v==null)))continue
+ values.push(!empty&&values[1]==null&&day.burn!=null)
+ if(!empty)values[1]??=day.burn
+ values.push(day.t)
+ const key=weekly?monday(d):d
+ if(!groups.has(key))groups.set(key,[])
+ groups.get(key).push(values)
+}
+const dates=[...groups.keys()]
+const rows=[...groups.values()].map(days=>{
+ const [a,b,p,c,f]=keys.map((_,j)=>{
+ const source=weekly&&j<2?days.filter(([x,y])=>x!=null&&y!=null):days
+ const data=source.map(day=>day[j]).filter(v=>v!=null)
+ return data.length?data.reduce((x,y)=>x+y,0)/data.length:null
+ })
+ const paired=days.filter(([x,y])=>x!=null&&y!=null)
+ return [a,b,paired.length?paired.reduce((s,[x,y])=>s+x-y,0)/paired.length:null,p,c,f]
+})
+// Each weekly reference uses the same recorded days as its series.
+const targets=[...groups.values()].map(days=>[0,null,null,1,2,3].map((k,j)=>{
+ if(k==null)return null
+ const matched=weekly?days.filter(day=>j===0?day[0]!=null&&day[1]!=null:day[j-1]!=null):days
+ const values=matched.map(day=>day[6][k])
+ return values.length&&values.every(v=>v!=null)?values.reduce((a,b)=>a+b,0)/values.length:null
+}))
+const short=d=>d.slice(5).replace('-','.')
+const range=d=>weekly?d+' – '+iso(Date.parse(d)+6*86400000):d
+const period='<div class="switches" role="group" aria-label="Időszak">'+['Napi','Heti átlag'].map((l,i)=>'<button type="button" data-period="'+i+'" aria-pressed="'+(Boolean(i)===weekly)+'">'+l+'</button>').join('')+'</div>'
+function bindPeriod(){
+ box.querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>{
+ const open=box.querySelector('details')?.open
+ weekly=b.dataset.period==='1'
+ nutrition()
+ if(open&&box.querySelector('details'))box.querySelector('details').open=true
+ box.querySelector('[data-period][aria-pressed=true]').focus({preventScroll:true})
+ })
+}
+const heading='<h2>'+(weekly?'Heti mérleg · napi átlagok':'Napi adatok')+'</h2>'+period
+if(!dates.length){box.innerHTML=heading+'<p>Az első mentés után itt látod a változásokat.</p><a href="#editor">Napi bejegyzés írása</a>';bindPeriod();return}
 const labels=['Bevitel','Égetés','Egyenleg','Fehérje','Szénhidrát','Zsír']
-const fmt=(v,j)=>v==null?'—':v.toLocaleString('hu-HU')+(j<3?' kcal':' g')
-const w=Math.max(340,box.clientWidth-40,52*rows.length+48),step=(w-48)/rows.length
-const top=Math.max(1000,Math.ceil(Math.max(...rows.flatMap(r=>r.slice(0,2)))/1000)*1000)
+const fmt=(v,j)=>v==null?'—':(j===2?Math.abs(v):v).toLocaleString('hu-HU',{maximumFractionDigits:1})+(j<3?' kcal':' g')+(j===2?' '+Goals.balanceLabel(-v).toLowerCase():'')
+const w=Math.max(340,box.clientWidth-40,(weekly?114:52)*rows.length+48),step=(w-48)/rows.length
+const series=macroMode?[...enabled].sort():[0,1]
+const colors=['#08736b','#c54816','','#08736b','#6263b6','#b15b17']
+const peak=Math.max(0,...rows.flatMap(r=>series.map(j=>r[j])))
+const limit=Math.max(peak,...targets.flatMap(r=>series.map(j=>r[j])))
+const unit=macroMode?(limit<=40?10:limit<=100?20:limit<=200?40:100):1000
+const top=Math.max(unit,Math.ceil(limit/unit)*unit)
+const toggle='<div class="switches" role="group" aria-label="Diagram nézete">'+['Kalória','Makrók'].map((l,i)=>'<button type="button" data-mode="'+i+'" aria-pressed="'+(Boolean(i)===macroMode)+'">'+l+'</button>').join('')+'</div>'
+const estimated=i=>groups.get(dates[i]).some(v=>v[5])
+const legend=macroMode?'<div class="lines">'+[3,4,5].map((j,i)=>'<button type="button" data-line="'+j+'" aria-pressed="'+enabled.has(j)+'" style="color:'+colors[j]+';--tint:'+colors[j]+'10">'+['●','◆','■'][i]+' '+labels[j]+'</button>').join('')+'<small>gramm (g)</small></div>':"<h3><span style=\"color:#08736b\">● Bevitel</span> &nbsp; <span style=\"color:#c54816\">◆ Égetés</span> · kcal"+(dates.some((_,i)=>estimated(i))?" · ◇ becsléssel":"")+"</h3>"
 const x=i=>48+step*(i+.5),y=v=>150-v/top*134
 let svg=''
 for(let j=0;j<=4;j++){let v=top*j/4;svg+='<text x="0" y="'+(y(v)+4)+'" font-size="12">'+v+'</text><path stroke="#dbe4df" d="M44 '+y(v)+'H'+w+'"/>'}
-for(let j of [0,1])rows.forEach((r,i)=>{
+for(const j of series){
+ let path=''
+ targets.forEach((t,i)=>{
+   if(t[j]==null)return
+   const contiguous=i&&targets[i-1][j]!=null&&Date.parse(dates[i])-Date.parse(dates[i-1])===(weekly?7:1)*86400000
+   path+=(contiguous?'V'+y(t[j]):'M'+(x(i)-step/2)+' '+y(t[j]))+'H'+(x(i)+step/2)
+ })
+ if(path)svg+='<path d="'+path+'" stroke="'+colors[j]+'" fill="none" stroke-width="2" stroke-dasharray="6 5" opacity=".8"/>'
+}
+const goalKey=targets.some(t=>series.some(j=>t[j]!=null))?'<small class="goalKey">Szaggatott vonal · '+(weekly?'napi célok átlaga':'napi cél')+'</small>':''
+for(let j of series)rows.forEach((r,i)=>{
 if(r[j]==null)return
-let color=j?'#b84c22':'#106858'
-if(i&&rows[i-1][j]!=null&&Date.parse(dates[i])-Date.parse(dates[i-1])===86400000)svg+='<path stroke="'+color+'" stroke-width="2.5" d="M'+x(i-1)+' '+y(rows[i-1][j])+'L'+x(i)+' '+y(r[j])+'"/>'
-svg+='<g fill="'+color+'" transform="translate('+x(i)+' '+y(r[j])+')">'+(j?'<rect x="-4" y="-4" width="8" height="8" transform="rotate(45)"/>':'<circle r="6"/>')+'</g>'
+let color=colors[j]
+if(i&&rows[i-1][j]!=null&&Date.parse(dates[i])-Date.parse(dates[i-1])===(weekly?7:1)*86400000)svg+='<path stroke="'+color+'" stroke-width="2.5" d="M'+x(i-1)+' '+y(rows[i-1][j])+'L'+x(i)+' '+y(r[j])+'"/>'
+svg+='<g '+(j===1&&estimated(i)?'stroke="'+color+'" stroke-width="2" fill="white"':'fill="'+color+'"')+' transform="translate('+x(i)+' '+y(r[j])+')">'+(j===5?'<rect x="-5" y="-5" width="10" height="10"/>':j===1||j===4?'<rect x="-4" y="-4" width="8" height="8" transform="rotate(45)"/>':'<circle r="6"/>')+'</g>'
 })
-box.innerHTML='<h2>Napi mérleg</h2><div aria-live="polite" class="summary"></div><h3><span style="color:#106858">● Bevitel</span> &nbsp; <span style="color:#b84c22">◆ Égetés</span> · kcal</h3><div class="scroll"><div class="plot" style="width:'+w+'px"><svg width="'+w+'" height="165">'+svg+'</svg>'+dates.map((d,i)=>'<button data-day="'+i+'" aria-label="'+d+'" style="left:'+(x(i)-step/2)+'px;width:'+step+'px">'+d.slice(5).replace('-','.')+'</button>').join('')+'</div></div><details><summary>Napi táblázat</summary><div class="scroll"><table><thead><tr><th>Dátum</th>'+labels.map(l=>'<th>'+l+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,i)=>'<tr data-day="'+i+'"><td><button>'+dates[i]+'</button></td>'+r.map((v,j)=>'<td>'+fmt(v,j)+'</td>').join('')+'</tr>').reverse().join('')+'</tbody></table></div></details><small>— Nincs rögzített adat. Egyenleg = bevitel − égetés.</small>'
+box.innerHTML=heading+(weekly?'<p>A kalóriaátlagokhoz bevitel és égetés is kell. A makrók átlagát a kitöltött napokból számoljuk.</p>':'')+'<div aria-live="polite" class="summary"></div>'+toggle+legend+goalKey+(macroMode&&!peak&&!rows.some(r=>series.some(j=>r[j]!=null))?'<p>A kiválasztott makrókhoz még nincs adat.</p>':'')+'<div class="scroll"><div class="plot" style="width:'+w+'px"><svg width="'+w+'" height="165">'+svg+'</svg>'+dates.map((d,i)=>'<button data-day="'+i+'" aria-label="'+range(d)+'" style="left:'+(x(i)-step/2)+'px;width:'+step+'px">'+(weekly?short(d)+'–'+short(iso(Date.parse(d)+518400000)):short(d))+'</button>').join('')+'</div></div><details><summary>'+(weekly?'Heti átlagok':'Napi táblázat')+'</summary><div class="scroll"><table><thead><tr><th>Dátum</th>'+labels.map(l=>'<th>'+l+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,i)=>'<tr data-day="'+i+'"><td><button>'+range(dates[i])+'</button></td>'+r.map((v,j)=>'<td>'+fmt(v,j)+(j===1&&estimated(i)?' *':'')+'</td>').join('')+'</tr>').reverse().join('')+'</tbody></table></div></details><small>— Nincs adat. * Becsült égetést tartalmaz. Az egyenleg csak azokra a napokra vonatkozik, ahol bevitel és égetés is van.</small>'
+bindPeriod()
 const controls=box.querySelectorAll('[data-day]')
+function redraw(b){
+const opened=box.querySelector('details').open
+const selector=b.hasAttribute('data-mode')?'[data-mode="'+b.dataset.mode+'"]':'[data-line="'+b.dataset.line+'"]'
+nutrition(selected)
+box.querySelector('details').open=opened
+box.querySelector(selector).focus({preventScroll:true})
+}
+box.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{macroMode=b.dataset.mode==='1';redraw(b)})
+box.querySelectorAll('[data-line]').forEach(b=>b.onclick=()=>{
+const id=+b.dataset.line
+if(!enabled.has(id))enabled.add(id)
+else if(enabled.size>1)enabled.delete(id)
+else [3,4,5].forEach(k=>enabled.add(k))
+redraw(b)
+})
 function show(i){
-const cells=rows[i].map((v,j)=>'<div>'+labels[j]+'<strong>'+fmt(v,j)+'</strong></div>')
-box.querySelector('.summary').innerHTML='<h3>'+dates[i]+'</h3><div class="facts">'+cells.slice(0,3).join('')+'</div><h3>Becsült makrók</h3><div class="facts">'+cells.slice(3).join('')+'</div>'
+selected=i
+labels[1]=rows[i][1]==null?'Égetés':estimated(i)?(weekly?'Égetés (becslést is tartalmaz)':'Égetés (becsült)'):'Égetés (rögzített)'
+const cells=rows[i].map((v,j)=>{
+ const goal=targets[i][j]
+ const caption=goal==null?'':'<small>'+(weekly?'Átlagos cél':'Cél')+' · '+fmt(goal,j)+'</small>'
+ return '<div>'+labels[j]+'<strong>'+fmt(v,j)+'</strong>'+caption+'</div>'
+})
+box.querySelector('.summary').innerHTML='<h3>'+range(dates[i])+'</h3><div class="facts">'+cells.slice(0,3).join('')+'</div><h3>Makrók</h3><div class="facts">'+cells.slice(3).join('')+'</div>'
 controls.forEach(b=>b.classList.toggle('chosen',+b.dataset.day===i))
 box.querySelector('.scroll').scrollLeft=x(i)-box.clientWidth/2
 }
 controls.forEach(b=>b.onclick=()=>{show(+b.dataset.day);if(box.getBoundingClientRect().top<0)box.scrollIntoView()})
-show(dates.includes(dateField.value)?dates.indexOf(dateField.value):dates.length-1)
+const target=weekly&&dateField.value?monday(dateField.value):dateField.value
+show(selected??(dates.includes(target)?dates.indexOf(target):dates.length-1))
+if(selected==null&&!dates.includes(target)){controls.forEach(b=>b.classList.remove("chosen"));box.querySelector(".summary").textContent=target+" · Nincs adat"}
 }
 function renderHistory() {
-  nutrition();
+  if(document.body.dataset.page==='nutri')nutrition();
+  renderAnalysis(state.days,new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Budapest'}));
   const entries = Object.entries(state.days).sort(([a],[b]) => b.localeCompare(a));
   const archive = document.querySelector('#archive');
-  const latest = entries.find(([,day]) => day.weight);
-  document.querySelector('#latest').textContent = latest ? 'Legutóbbi súly: ' + number(latest[1].weight) + ' kg · ' + shortDate(latest[0]) : 'Még nincs súlyadat.';
+  const latest = entries.find(([date,day]) => date<=new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Budapest"}) && +day.weight>0);
+  document.querySelector('#latest').textContent = latest ? 'Legutóbbi súly: ' + number(latest[1].weight) + ' kg · ' + shortDate(latest[0]) : 'Még nincs súlymérés';
   archive.replaceChildren();
   const groups = new Map();
   for (const entry of entries) {
@@ -287,14 +462,12 @@ function renderDays(history,entries) {
     if (day.weight) details.push(number(day.weight) + ' kg');
     if (day.intake) details.push(number(day.intake) + ' kcal bevitel');
     if (day.burn) details.push(number(day.burn) + ' kcal égetés');
-    if (day.burn && day.intake) details.push(number(day.intake - day.burn) + ' kcal egyenleg');
-    if (hasRun(day)) details.push(day.elsewhere ? 'Más útvonal' : countLaps(day) + ' kör');
+    if (day.burn && day.intake) details.push(number(Math.abs(day.intake - day.burn)) + ' kcal ' + Goals.balanceLabel(day.burn-day.intake).toLowerCase());
+    if (hasRun(day)) details.push(day.elsewhere ? 'Más útvonal' : islandLaps(day) + ' Margit-sziget-kör');
     if (day.laps) details.push(day.laps.split('\n').join(', '));
     button.textContent = details.join(' · ');
     button.addEventListener('click', () => {
-      dateField.value = date;
-      loadDay();
-      dateField.focus();
+      openEntry(date);
     });
     item.append(button);
     const macros = [];
@@ -314,12 +487,35 @@ function renderDays(history,entries) {
     history.append(item);
   }
 }
+let loadedDate='',dayDirty=false,weekDirty=false;
+dayForm.addEventListener('input',e=>{if(e.target!==dateField){dayDirty=true;status.textContent='Nincs mentve.'}});
+weekForm.addEventListener('input',()=>{weekDirty=true;weekStatus.textContent='Nincs mentve.'});
+window.addEventListener('beforeunload',event=>{
+  if(dayDirty||weekDirty||Goals.dirty){event.preventDefault();event.returnValue=''}
+});
+function openEntry(date){
+  if(date!==loadedDate){
+    if(!date || ((dayDirty||weekDirty)&&!confirm('A nem mentett módosítások elvesznek. Váltasz másik napra?'))){
+      dateField.value=loadedDate;
+      return;
+    }
+    dateField.value=date;
+    loadDay();
+    const today=new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Budapest"});
+    span=0;renderAnalysis(state.days,today)
+  }
+  go('editor');
+}
 function loadDay() {
-  nutrition();
+  loadedDate=dateField.value;
+  dayDirty=weekDirty=false;
+  weekStatus.textContent='';
+  if(document.body.dataset.page==='nutri')nutrition();
   if (!dateField.value) return;
   const entry = state.days[dateField.value] || {};
   for (const field of fields) dayForm.elements[field].value = entry[field] ?? '';
   dayForm.elements.elsewhere.checked = Boolean(entry.elsewhere);
+  document.querySelector('#movement').open=!!(hasRun(entry)||entry.exercise||entry.activity||entry.photo);
   photo = entry.photo || '';
   dayForm.elements.photo.value = '';
   renderPhoto();
@@ -357,20 +553,21 @@ dayForm.elements.photo.addEventListener('change',async () => {
     if (date === dateField.value && input.files[0] === file) {
       photo = result;
       renderPhoto();
-      status.textContent = 'A kép hozzáadva. A mentéshez kattints a Nap mentése gombra.';
+      status.textContent = 'A kép hozzáadva. Mentsd a bejegyzést a kép rögzítéséhez.';
       input.value = '';
     }
   } catch { status.textContent = 'A képet nem sikerült megnyitni.'; }
   finally { saveButton.disabled = false; }
 });
-removePhoto.addEventListener('click', () => { photo = ''; renderPhoto(); status.textContent = 'A változtatás a nap mentésekor rögzül.'; });
-dateField.addEventListener('change',loadDay);
+removePhoto.addEventListener('click', () => { dayDirty=true; photo = ''; renderPhoto(); status.textContent = 'A változtatás a nap mentésekor rögzül.'; });
+dateField.addEventListener('change',()=>openEntry(dateField.value));
 dayForm.addEventListener('submit', event => {
   event.preventDefault();
   const entry = Object.fromEntries(fields.map(field => [field,dayForm.elements[field].value.trim()]));
   const times = entry.laps.split('\n').map(line => line.trim()).filter(Boolean);
   if (times.some(time => !/^\d+:[0-5]\d$/.test(time))) {
     status.textContent = 'Egy köridőt írj soronként, perc:másodperc formában.';
+    document.querySelector('#movement').open=true;
     dayForm.elements.laps.focus();
     return;
   }
@@ -378,11 +575,21 @@ dayForm.addEventListener('submit', event => {
   if (hasRun(entry) && dayForm.elements.elsewhere.checked) entry.elsewhere = true;
   entry.photo = photo;
   const days = {...state.days};
-  if (Object.values(entry).some(Boolean)) days[dateField.value] = entry;
-  else delete days[dateField.value];
+  if (Object.values(entry).some(Boolean)) {
+    const previous={...days[dateField.value]};
+    delete previous.elsewhere;
+    days[dateField.value]={...previous,...entry};
+  }
+  else {status.textContent='Üres bejegyzés nem menthető. A korábbi adatok megmaradtak.';return;}
   if (save({...state,days},'A napi bejegyzés elmentve.',status)) {
+    dayDirty=false;
+    const panel=document.querySelector('#analysis');
+    if(loadedDate<=Goals.schedule.through||loadedDate<=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Budapest'})){
+      panel.dataset.focus=loadedDate;
+      panel.dataset.month=loadedDate.slice(0,7);
+    }
     renderWeek(false);
-    renderHistory();
+    span=0;renderHistory();go("reports");
   }
 });
 weekForm.addEventListener('submit',event => {
@@ -390,11 +597,49 @@ weekForm.addEventListener('submit',event => {
   if (!dateField.reportValidity()) return;
   const [start] = weekBounds();
   const entry = {total:weekForm.elements.total.value,plan:weekForm.elements.plan.value.trim()};
-  const weeks = {...state.weeks,[start]:entry};
-  save({...state,weeks},'A heti adatok elmentve.',weekStatus);
+  if(!entry.total&&!entry.plan){weekStatus.textContent='Üres heti bejegyzés nem menthető.';return;}
+  const weeks = {...state.weeks,[start]:{...state.weeks[start],...entry}};
+  if(save({...state,weeks},'A heti adatok elmentve.',weekStatus))weekDirty=false;
 });
-dateField.value = dateKey(new Date());
-loadDay();
-renderHistory();
+dateField.value = new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Budapest'});
+document.querySelector('#backup').onclick=()=>{
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([localStorage.getItem(key)||JSON.stringify(state)],{type:'application/json'}));
+  link.download='futasnaplo-'+dateKey(new Date())+'.json';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+};
+document.querySelector('main').inert=true;
+startDiary().then(()=>{
+  // A browser may restore the previously selected date while the archive loads.
+  const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Budapest'})
+  if(!dateField.value||(dateField.value>today&&dateField.value>Goals.schedule.through))dateField.value=today
+  const focus=dateField.value
+  Object.assign(document.querySelector('#analysis').dataset,{focus,month:focus.slice(0,7)})
+  document.querySelector('main').inert=false
+  loadDay()
+  renderHistory()
+  updateNavigation()
+});
+
+function go(id){
+  if(location.hash!=='#'+id)history.pushState(null,'','#'+id)
+  updateNavigation()
+}
+function updateNavigation(){
+  const id=['editor','nutri','weekly','profile'].includes(location.hash.slice(1))?location.hash.slice(1):'reports'
+  document.body.dataset.page=id
+  document.querySelectorAll('nav a,.settings').forEach(link=>{
+    if(link.hash==='#'+id)link.setAttribute('aria-current','page')
+    else link.removeAttribute('aria-current')
+  })
+  if(id==='nutri'&&loadedDate)nutrition()
+  window.scrollTo(0,0)
+}
+document.querySelectorAll('nav a,.settings').forEach(a=>a.onclick=e=>{e.preventDefault();go(a.hash.slice(1))})
+window.addEventListener('hashchange',updateNavigation)
+document.querySelector('#prevWeek').onclick=()=>selectDay(moveDate(loadedDate,-7))
+document.querySelector('#nextWeek').onclick=()=>selectDay(moveDate(loadedDate,7))
+updateNavigation()
 </script>
 </html>
